@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuôi Phú - Kiến tạo Tương lai Tài chính Vui vẻ</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cấu hình Tailwind (sử dụng font Inter) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-green': '#00B14F', // Màu xanh lá cây thương hiệu
+                        'secondary-blue': '#1DA1F2',
+                        'money-yellow': '#FFD700', // Màu vàng tiền bạc
+                        'momo-pink': '#AF0068', // Màu hồng đậm MoMo
+                        'zalo-blue': '#0084FF', // Màu xanh Zalo
+                        'tp-bank-orange': '#FBBF24', // Màu vàng/cam TPBank
+                    },
+                    keyframes: {
+                        pulse: {
+                            // Tăng cường hiệu ứng Pulse cho CTA chính
+                            '0%, 100%': { opacity: 1, boxShadow: '0 8px 20px rgba(0, 177, 79, 0.6)', transform: 'scale(1)' },
+                            '50%': { opacity: 0.9, boxShadow: '0 12px 30px rgba(0, 177, 79, 1)', transform: 'scale(1.02)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: 0, transform: 'scale(0.8)' },
+                            '100%': { opacity: 1, transform: 'scale(1)' },
+                        }
+                    },
+                    animation: {
+                        'slow-pulse': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pop-in': 'popIn 0.8s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* Hiệu ứng Gradient Nền cho Hero */
+        .hero-gradient {
+            background: linear-gradient(180deg, #f7fafc, #e6ffe6); /* Light grey to very light green */
+        }
+
+        /* Đảm bảo hình ảnh QR responsive và có kích thước tối đa */
+        .qr-image {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px; 
+            width: auto;
+            margin: 0 auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        .payment-card:hover .qr-image {
+            transform: scale(1.05); /* Zoom nhẹ QR khi hover */
+        }
+
+        /* CSS cho hiệu ứng Scroll Reveal (nhanh và mượt hơn) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Áp dụng hiệu ứng Pop-in khi active */
+        .reveal-pop.active {
+            animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 1;
+            transform: none;
+        }
+
+        /* CSS cho hiệu ứng Hover/Tilt trên các thẻ thanh toán */
+        .payment-card {
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer; 
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            border-radius: 1rem; /* rounded-xl */
+        }
+        .payment-card:hover {
+            transform: translateY(-12px); /* Tăng độ nảy */
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3); /* Bóng sâu hơn */
+        }
+
+        /* Hiệu ứng cho nút CTA chính */
+        .cta-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 177, 79, 0.4);
+            animation: slow-pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite; /* Áp dụng hiệu ứng nhấp nháy nhẹ */
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 177, 79, 0.8);
+            animation: none; /* Tắt pulse khi hover */
+        }
+
+        /* Telegram Floating Button Style */
+        .telegram-float-btn {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 1000;
+            /* Thêm animation pulse trực tiếp ở đây */
+            animation: telegram-pulse-anim 2s infinite ease-in-out; 
+        }
+        .telegram-float-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            animation: none; /* Tắt pulse khi hover */
+        }
+
+        /* Keyframes cho Telegram Pulse (tăng độ "kích thích") */
+        @keyframes telegram-pulse-anim {
+            0%, 100% { 
+                transform: scale(1); 
+                opacity: 1; 
+                box-shadow: 0 4px 15px rgba(29, 161, 242, 0.5);
+            }
+            50% { 
+                transform: scale(1.1); /* Nhảy lớn hơn */
+                opacity: 0.8; 
+                box-shadow: 0 8px 30px rgba(29, 161, 242, 0.9);
+            }
+        }
+
+        /* --- HIỆU ỨNG SÓNG LƯỚT QUA (SECTION HIGHLIGHT) --- */
+        .section-highlight {
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 177, 79, 0.3); /* Quầng sáng xanh nhẹ */
+            z-index: 10;
+        }
+
+        .section-highlight::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            /* Tạo hiệu ứng gradient lan tỏa */
+            background: radial-gradient(circle at center, rgba(0, 177, 79, 0.1), transparent 50%);
+            opacity: 1;
+            animation: highlightFade 1.5s ease-out forwards;
+            border-radius: inherit; /* Kế thừa border-radius của section */
+        }
+
+        @keyframes highlightFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.5); }
+        }
+        /* --- END HIỆU ỨNG SÓNG LƯỚT QUA --- */
+    </style>
+</head>
+<body class="font-sans bg-gray-50 text-gray-800">
+
+    <!-- Header / Navbar -->
+    <header class="shadow-xl bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-extrabold text-primary-green tracking-wider flex items-center space-x-2">
+                💰 Nuôi Phú
+            </a>
+            <nav class="hidden md:flex space-x-8">
+                <!-- Thêm class nav-link để kích hoạt Smooth Scroll -->
+                <a href="#gioi-thieu" class="nav-link text-gray-600 hover:text-primary-green transition duration-300">Sao phải Nuôi?</a>
+                <a href="#stats" class="nav-link text-gray-600 hover:text-primary-green transition duration-300">Thống kê Giao dịch</a>
+                <a href="#loi-ich" class="nav-link text-gray-600 hover:text-primary-green transition duration-300">Lợi ích Gì?</a>
+                <a href="#thanh-toan" class="nav-link text-gray-600 font-semibold hover:text-primary-green transition duration-300">Chuyển Tiền</a>
+                <a href="#lien-he" class="nav-link text-gray-600 hover:text-primary-green transition duration-300">Liên hệ Gấp</a>
+            </nav>
+            <!-- Thêm class nav-link để kích hoạt Smooth Scroll -->
+            <a href="#thanh-toan" class="nav-link md:hidden bg-primary-green text-white px-3 py-1.5 rounded-lg shadow-md hover:bg-opacity-90 transition">
+                Chuyển Ngay
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient py-20 sm:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal active">
+            <h1 class="text-4xl sm:text-7xl font-extrabold text-gray-900 leading-tight mb-4 animate-pop-in">
+                Đã đến lúc Nuôi "Cục Tiền" Tí Hon của Bạn! 🚀
+            </h1>
+            <p class="text-xl sm:text-2xl text-gray-600 mb-10 max-w-3xl mx-auto">
+                Biến những đồng lẻ thành tài sản "cục mịch" tương lai. Không cần phức tạp, chỉ cần... chuyển khoản! 💸
+            </p>
+            <!-- Thêm class nav-link để kích hoạt Smooth Scroll -->
+            <a href="#thanh-toan" class="nav-link cta-button inline-flex items-center justify-center px-10 py-4 border border-transparent text-lg font-bold rounded-full text-white bg-primary-green hover:bg-green-600 transform hover:scale-[1.05] shadow-2xl">
+                Nuôi Phú Ngay! (Tiền đang đợi!)
+            </a>
+        </div>
+    </section>
+
+    <!-- Giới thiệu Dự án -->
+    <section id="gioi-thieu" class="py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-extrabold text-gray-900">Sao phải Nuôi Phú? Quy trình "3 Bước Sung Túc"</h2>
+                <p class="mt-4 text-xl text-gray-600">Đừng để tiền ngủ quên! Hãy cho nó một công việc sinh lời ngay hôm nay. 🤩</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Bước 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl transition duration-300 border-b-8 border-money-yellow reveal reveal-pop">
+                    <div class="text-5xl mb-4">✍️</div>
+                    <h3 class="text-2xl font-bold mb-2 text-gray-900">Bước 1: Đăng Ký (Như Chớp)</h3>
+                    <p class="text-gray-600">Không cần điền form dài dòng. Tài khoản được tạo siêu tốc. Dễ như ăn kẹo! 🍬</p>
+                </div>
+                <!-- Bước 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl transition duration-300 border-b-8 border-money-yellow reveal reveal-pop" style="transition-delay: 0.1s;">
+                    <div class="text-5xl mb-4">🚀</div>
+                    <h3 class="text-2xl font-bold mb-2 text-gray-900">Bước 2: Nạp Tiền (Siêu Tốc)</h3>
+                    <p class="text-gray-600">MoMo? ZaloPay? Bank? Chạm một cái là tiền đã 'bay' vào làm việc. Quá nhanh, quá nguy hiểm! 😎</p>
+                </div>
+                <!-- Bước 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl transition duration-300 border-b-8 border-money-yellow reveal reveal-pop" style="transition-delay: 0.2s;">
+                    <div class="text-5xl mb-4">📈</div>
+                    <h3 class="text-2xl font-bold mb-2 text-gray-900">Bước 3: Xem Tiền Đẻ Tiền</h3>
+                    <p class="text-gray-600">Ngồi yên xem tài khoản tăng trưởng. Nhiệm vụ của bạn chỉ là... tận hưởng thành quả!🥂</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thống kê Giao dịch - Cập nhật số liệu nhỏ và thực tế + Dynamic Update -->
+    <section id="stats" class="bg-primary-green/90 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+            <!-- Cập nhật tiêu đề -->
+            <h2 class="text-4xl font-extrabold text-white mb-10">📈 Thống kê Giao dịch (Giai đoạn Khởi động)</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                
+                <!-- Stat 1: 10 Người Nuôi Phú (Dynamic) -->
+                <div class="text-white p-4 reveal reveal-pop" style="transition-delay: 0s;">
+                    <p class="text-5xl font-extrabold text-money-yellow"><span id="contributor-count">10</span></p>
+                    <p class="text-lg font-medium mt-2">Đồng bọn Nuôi Phú</p>
+                    <p class="text-sm text-gray-200">Chúng ta đang xây dựng một đế chế! 🏰</p>
+                </div>
+
+                <!-- Stat 2: 500 Ngàn VND (Dynamic) -->
+                <div class="text-white p-4 reveal reveal-pop" style="transition-delay: 0.1s;">
+                    <p class="text-5xl font-extrabold text-money-yellow"><span id="capital-count">500,000</span> VND</p>
+                    <p class="text-lg font-medium mt-2">Tổng Vốn Hiện Có</p>
+                    <p class="text-sm text-gray-200">Vốn xoay vòng liên tục, tốc độ ánh sáng. ✨</p>
+                </div>
+
+                <!-- Stat 3: Tỷ lệ Tăng trưởng (Giữ cao để kích thích) -->
+                <div class="text-white p-4 reveal reveal-pop" style="transition-delay: 0.2s;">
+                    <p class="text-5xl font-extrabold text-money-yellow">150%</p>
+                    <p class="text-lg font-medium mt-2">Tăng trưởng Vốn Quý</p>
+                    <p class="text-sm text-gray-200">Dù vốn nhỏ, lợi nhuận phải thật lớn! 💰</p>
+                </div>
+
+                <!-- Stat 4: Trạng thái -->
+                <div class="text-white p-4 reveal reveal-pop" style="transition-delay: 0.3s;">
+                    <p class="text-5xl font-extrabold text-money-yellow">Đã Bắt Đầu</p>
+                    <p class="text-lg font-medium mt-2">Trạng thái Dự án</p>
+                    <p class="text-sm text-gray-200">Đã hành động! Còn bạn? 😉</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    
+    <!-- Lợi ích (Optional Section) - Sửa lại nội dung vui nhộn hơn -->
+    <section id="loi-ich" class="py-16 sm:py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <h2 class="text-4xl font-extrabold text-gray-900 text-center mb-10">Lợi ích Gì khi Nuôi "Cục Tiền" Này? (Vui vẻ hết cỡ)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                <!-- Lợi ích 1 -->
+                <div class="flex items-start space-x-4 reveal reveal-pop">
+                    <div class="flex-shrink-0 text-3xl">🤑</div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-gray-900">Lãi suất Đỉnh cao (Thật)</h4>
+                        <p class="text-gray-600">Tiền của bạn sẽ làm việc chăm chỉ hơn cả bạn, cả khi bạn đang ngủ! Tạm biệt lãi suất "muỗi đốt". Hello lợi nhuận khủng! 🥳</p>
+                    </div>
+                </div>
+                <!-- Lợi ích 2 -->
+                <div class="flex items-start space-x-4 reveal reveal-pop" style="transition-delay: 0.1s;">
+                    <div class="flex-shrink-0 text-3xl">🤸</div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-gray-900">Linh hoạt như Uốn Dẻo</h4>
+                        <p class="text-gray-600">Nạp/rút siêu dễ dàng. Muốn mua trà sữa? Rút! Muốn nạp thêm? Chạm! Tiền luôn sẵn sàng theo ý bạn. Không cần "xin phép" ai cả. 🍹</p>
+                    </div>
+                </div>
+                <!-- Lợi ích 3 -->
+                <div class="flex items-start space-x-4 reveal reveal-pop" style="transition-delay: 0.2s;">
+                    <div class="flex-shrink-0 text-3xl">🔒</div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-gray-900">Bảo mật Siêu Cấp</h4>
+                        <p class="text-gray-600">Tài khoản của bạn được bảo vệ bởi một đội ngũ siêu anh hùng công nghệ. Hacker nhìn vào cũng phải "bó tay chấm com". An toàn tuyệt đối! 🦸</p>
+                    </div>
+                </div>
+                <!-- Lợi ích 4 -->
+                <div class="flex items-start space-x-4 reveal reveal-pop" style="transition-delay: 0.3s;">
+                    <div class="flex-shrink-0 text-3xl">🌟</div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-gray-900">Ai cũng Làm Được!</h4>
+                        <p class="text-gray-600">Chỉ cần 500 ngàn? Hoặc ít hơn? Bắt đầu NGAY LẬP TỨC. Giàu có không phải là điểm đến, mà là một hành trình... vui vẻ! Chần chờ gì nữa? 😉</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Thanh Toán Section (Quan trọng nhất) - Cập nhật Icon -->
+    <section id="thanh-toan" class="bg-primary-green/10 py-16 sm:py-24 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+            <span class="inline-block px-6 py-2 bg-primary-green text-white text-lg font-bold rounded-full mb-4 shadow-lg">ĐỪNG NGẦN NGẠI - CHUYỂN KHOẢN NGAY!</span>
+            <h2 class="text-4xl font-bold text-gray-900 mb-4">Chọn Ví hoặc Ngân Hàng của Bạn</h2>
+            <p class="text-xl text-gray-700 mb-12 max-w-4xl mx-auto">
+                Chỉ cần chạm (trên điện thoại) hoặc quét mã QR. Tiền của bạn sẽ được chào đón nồng nhiệt! 🥰
+            </p>
+
+            <!-- Payment Methods Grid with QR Codes -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-5xl mx-auto">
+                
+                <!-- Momo (DEEP LINK) -->
+                <a href="momo://?action=pay&phone=0912345678" target="_blank" class="block reveal reveal-pop" style="transition-delay: 0s;">
+                    <div class="bg-pink-100 p-6 rounded-3xl shadow-2xl border-4 border-pink-400 payment-card">
+                        <!-- ICON MOMO -->
+                        <div class="h-12 w-32 mx-auto mb-4 flex items-center justify-center rounded-lg bg-momo-pink shadow-xl">
+                            <span class="text-white font-extrabold text-2xl">MoMo</span>
+                        </div>
+                        <h3 class="text-3xl font-extrabold text-pink-700 mb-2">MoMo</h3>
+                        <p class="text-xl text-red-600 font-black mb-4 animate-pulse">CHẠM GỬI TIỀN NGAY!</p>
+                        <div class="bg-white p-3 rounded-xl shadow-lg">
+                            <img src="https://itphutran.com/wp-content/uploads/2025/12/momo.png" alt="QR Code Momo - Trần Phú" class="qr-image rounded-lg object-contain">
+                        </div>
+                    </div>
+                </a>
+
+                <!-- ZaloPay (DEEP LINK) -->
+                <a href="zalopay://launch/zptranfer?receiverId=0912345679" target="_blank" class="block reveal reveal-pop" style="transition-delay: 0.1s;">
+                    <div class="bg-blue-100 p-6 rounded-3xl shadow-2xl border-4 border-blue-400 payment-card">
+                        <!-- ICON ZALOPAY -->
+                        <div class="h-12 w-32 mx-auto mb-4 flex items-center justify-center rounded-lg bg-zalo-blue shadow-xl">
+                            <span class="text-white font-extrabold text-2xl">ZALO</span>
+                        </div>
+                        <h3 class="text-3xl font-extrabold text-blue-700 mb-2">ZaloPay</h3>
+                        <p class="text-xl text-red-600 font-black mb-4 animate-pulse">CHẠM GỬI TIỀN NGAY!</p>
+                        <div class="bg-white p-3 rounded-xl shadow-lg">
+                            <img src="https://itphutran.com/wp-content/uploads/2025/12/zalo.png" alt="QR Code ZaloPay - Trần Phú" class="qr-image rounded-lg object-contain">
+                        </div>
+                    </div>
+                </a>
+
+                <!-- TP Bank Transfer (QR CODE - KHÔNG CHẠM) -->
+                <div class="bg-yellow-100 p-6 rounded-3xl shadow-2xl border-4 border-yellow-400 payment-card reveal reveal-pop" style="transition-delay: 0.2s;">
+                    <!-- ICON TPBANK -->
+                    <div class="h-12 w-32 mx-auto mb-4 flex items-center justify-center rounded-lg bg-tp-bank-orange shadow-xl">
+                        <span class="text-gray-900 font-extrabold text-2xl">TPBANK</span>
+                    </div>
+                    <h3 class="text-3xl font-extrabold text-yellow-700 mb-2">TPBank (VietQR)</h3>
+                    <div class="bg-white p-3 rounded-xl shadow-lg mt-4"> 
+                        <!-- QR Code Image (Updated URL) -->
+                        <img src="https://itphutran.com/wp-content/uploads/2025/12/tpbank.png" alt="QR Code TPBank - Trần Phú" class="qr-image rounded-lg object-contain">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 reveal" style="transition-delay: 0.3s;">
+                <p class="text-lg text-red-600 font-bold italic bg-white p-4 rounded-xl shadow-inner max-w-lg mx-auto border-l-4 border-red-500">
+                    ⚠️ Quan trọng: Vui lòng nhập nội dung chuyển khoản là <span class="text-primary-green font-extrabold">NUOIPHU-[Tên bạn]</span> để tiền của bạn không bị "lạc trôi" nhé!
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer / Liên hệ (CẬP NHẬT THÔNG TIN) -->
+    <footer id="lien-he" class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal" style="transition-delay: 0.1s;">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Về Nuôi Phú -->
+                <div class="reveal">
+                    <h3 class="text-2xl font-bold mb-4 text-money-yellow">Nuôi Phú</h3>
+                    <p class="text-gray-400 text-sm">Nền tảng giúp bạn cười thật tươi khi thấy số dư tài khoản tăng lên mỗi ngày! Cần hỗ trợ? Chúng tôi luôn sẵn sàng. 🦸</p>
+                </div>
+
+                <!-- Liên hệ -->
+                <div class="reveal" style="transition-delay: 0.1s;">
+                    <h3 class="text-lg font-semibold mb-4">Gọi cho chúng tôi</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><span class="font-medium text-white">Email:</span> phut.vinaenter@gmail.com</li>
+                        <li><span class="font-medium text-white">Hotline:</span> 1900 6789 (Gọi ngay nếu tiền chưa vào ví!)</li>
+                        <li><span class="font-medium text-white">Địa chỉ:</span> Tầng 5, Tòa nhà Tài chính, Đà Nẵng</li>
+                    </ul>
+                </div>
+
+                <!-- Links nhanh -->
+                <div class="reveal" style="transition-delay: 0.2s;">
+                    <h3 class="text-lg font-semibold mb-4">Chuyển hướng nhanh</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#gioi-thieu" class="nav-link text-gray-400 hover:text-money-yellow transition">Làm sao tiền sinh lời?</a></li>
+                        <li><a href="#stats" class="nav-link text-gray-400 hover:text-money-yellow transition">Thống kê Giao dịch</a></li>
+                        <li><a href="#thanh-toan" class="nav-link text-gray-400 hover:text-money-yellow transition">Đường tắt chuyển tiền</a></li>
+                        <li><a href="#" class="nav-link text-gray-400 hover:text-money-yellow transition">Nguyên tắc chơi</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-700 text-center">
+                <p class="text-sm text-gray-500">&copy; 2025 Dự án Nuôi Phú. Hãy chăm sóc "Cục Tiền" của bạn thật tốt! 🎉</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Telegram Floating Chat Button -->
+    <a href="https://t.me/NuoiPhuBot" target="_blank" class="fixed bottom-6 right-6 p-4 bg-blue-500 text-white rounded-full shadow-2xl telegram-float-btn flex items-center space-x-2 lg:p-5">
+        <!-- SVG Icon for Telegram -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 11.944 0zM17.4 8.7l-4.5 4.3.4 3.7c0 .2-.1.4-.3.4l-1.5-.7-3.2 2.7c-.3.2-.6.1-.7-.2l-2-6.5c-.1-.3.2-.5.5-.4l9.2 3.6c.3.1.5-.1.3-.3z"/>
+        </svg>
+        <span class="hidden md:inline font-bold text-sm">Hỏi đáp với Bot</span>
+    </a>
+
+    <!-- JavaScript cho Hiệu ứng Scroll Reveal, Smooth Scroll và Thống kê Động -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            const revealsPop = document.querySelectorAll('.reveal-pop');
+
+            // 1. Logic cho Scroll Reveal
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, {
+                rootMargin: '0px 0px -15% 0px' 
+            });
+
+            reveals.forEach(el => observer.observe(el));
+            revealsPop.forEach(el => observer.observe(el));
+
+            // 2. Logic cho Smooth Scrolling khi click vào nav-link
+            document.querySelectorAll('a.nav-link').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    // Ngăn chặn hành vi nhảy trang mặc định
+                    e.preventDefault();
+
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+
+                    if (targetElement) {
+                        // Cuộn mượt mà đến phần tử mục tiêu
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+
+                        // Thêm hiệu ứng "sóng lướt qua"
+                        targetElement.classList.add('section-highlight');
+                        
+                        // Loại bỏ hiệu ứng sau 1.5 giây (đủ thời gian cho animation chạy)
+                        setTimeout(() => {
+                            targetElement.classList.remove('section-highlight');
+                        }, 1500); 
+                    }
+                });
+            });
+
+            // 3. Logic cho Thống kê Động (Giả lập tăng trưởng theo giờ)
+            const contributorCountEl = document.getElementById('contributor-count');
+            const capitalCountEl = document.getElementById('capital-count');
+
+            // Khởi tạo giá trị ban đầu (dạng số)
+            let contributors = 10;
+            let capital = 500000; // 500,000 VND
+
+            // Tốc độ tăng trưởng giả lập mỗi "giờ"
+            const contributorIncrease = 1; // +1 người/giờ
+            const capitalIncrease = 10000; // +10,000 VND/giờ
+
+            // Chu kỳ cập nhật (Giả lập 1 giờ = 5 giây để xem hiệu ứng)
+            const simulatedHourInterval = 5000; // 5000ms = 5 giây
+
+            const formatCurrency = (number) => {
+                // Định dạng tiền tệ Việt Nam (thêm dấu phẩy)
+                return number.toLocaleString('vi-VN');
+            };
+
+            const updateStats = () => {
+                contributors += contributorIncrease;
+                capital += capitalIncrease;
+
+                // Cập nhật với hiệu ứng chuyển động nhẹ (scale up/down)
+                if (contributorCountEl && capitalCountEl) {
+                    contributorCountEl.style.transition = 'transform 0.5s ease-out';
+                    capitalCountEl.style.transition = 'transform 0.5s ease-out';
+                    
+                    // Scale down trước khi cập nhật
+                    contributorCountEl.style.transform = 'scale(0.9)';
+                    capitalCountEl.style.transform = 'scale(0.9)';
+
+                    setTimeout(() => {
+                        // Cập nhật giá trị
+                        contributorCountEl.textContent = contributors;
+                        capitalCountEl.textContent = formatCurrency(capital);
+                        
+                        // Scale up trở lại
+                        contributorCountEl.style.transform = 'scale(1)';
+                        capitalCountEl.style.transform = 'scale(1)';
+                    }, 250); // Chờ 0.25s để hoàn thành scale down
+                }
+            };
+
+            // Thiết lập giá trị ban đầu và bắt đầu chu kỳ cập nhật
+            if (contributorCountEl && capitalCountEl) {
+                contributorCountEl.textContent = contributors;
+                capitalCountEl.textContent = formatCurrency(capital);
+                setInterval(updateStats, simulatedHourInterval);
+            }
+        });
+    </script>
+
+</body>
+</html>
